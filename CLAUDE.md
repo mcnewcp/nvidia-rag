@@ -21,7 +21,8 @@ Runs a full Retrieval-Augmented Generation pipeline: upload documents, they get 
 
 ## Key files
 
-- `deploy/compose/.env` — all configuration (cloud endpoints, model names, batch params)
+- `deploy/compose/.env` — all configuration including API keys (git-ignored; copy from `.env.example`)
+- `deploy/compose/.env.example` — template config (tracked in git, no secrets)
 - `deploy/compose/vectordb.yaml` — Milvus + etcd + MinIO (modified for CPU-only)
 - `deploy/compose/docker-compose-ingestor-server.yaml` — NV-Ingest + Redis + ingestor
 - `deploy/compose/docker-compose-rag-server.yaml` — RAG server + frontend
@@ -43,4 +44,5 @@ Runs a full Retrieval-Augmented Generation pipeline: upload documents, they get 
 - **Rate limits** — free tier ~5 req/s. Ingestion batch params are set conservatively to avoid 429s
 - **Milvus runs in CPU mode** — GPU image/config stripped; uses HNSW index instead of GPU_CAGRA
 - The `nvidia-rag-reference/` directory is the upstream repo clone, kept as read-only reference
-- Environment variables must be sourced with `set -a && source deploy/compose/.env && set +a` before any `docker compose` command
+- `deploy/compose/.env` contains all config including `NGC_API_KEY` — source with `set -a && source deploy/compose/.env && set +a` before any `docker compose` command
+- `.env` is git-ignored; `.env.example` is the tracked template. Copy and fill in your API key: `cp deploy/compose/.env.example deploy/compose/.env`
