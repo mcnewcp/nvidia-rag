@@ -18,6 +18,8 @@ services:
       - ${PROMPT_CONFIG_FILE}:${PROMPT_CONFIG_FILE}
       # Please mount the volume to the container to the path specified here
       - ${INGESTOR_SERVER_EXTERNAL_VOLUME_MOUNT:-./volumes/ingestor-server}:${INGESTOR_SERVER_DATA_DIR:-/data/}
+      # SSL bypass for self-signed certs (dev only) — activate via SSL_BYPASS_SITECUSTOMIZE in .env
+      - ${SSL_BYPASS_SITECUSTOMIZE:-/dev/null}:/opt/ssl-bypass/sitecustomize.py:ro
 
     # Common customizations to the pipeline can be controlled using env variables
     environment:
@@ -66,6 +68,9 @@ services:
 
       NGC_API_KEY: ${NGC_API_KEY:?"NGC_API_KEY is required"}
       NVIDIA_API_KEY: ${NGC_API_KEY:?"NGC_API_KEY is required"}
+
+      # SSL bypass: loads sitecustomize.py that disables cert verification (dev only)
+      PYTHONPATH: ${PYTHONPATH_OVERRIDE:-}
 
       # ==== Service-Specific API Keys (Optional) ====
       # Set these to use different API keys for individual services.
@@ -173,6 +178,8 @@ services:
     shm_size: 40gb # Should be at minimum 30% of assigned memory per Ray documentation
     volumes:
       - ${DATASET_ROOT:-./data}:/workspace/data
+      # SSL bypass for self-signed certs (dev only) — activate via SSL_BYPASS_SITECUSTOMIZE in .env
+      - ${SSL_BYPASS_SITECUSTOMIZE:-/dev/null}:/opt/ssl-bypass/sitecustomize.py:ro
     ports:
       # HTTP API
       - "7670:7670"
@@ -185,6 +192,8 @@ services:
     environment:
       - ARROW_DEFAULT_MEMORY_POOL=system
       - OMP_NUM_THREADS=1
+      # SSL bypass: loads sitecustomize.py that disables cert verification (dev only)
+      - PYTHONPATH=${PYTHONPATH_OVERRIDE:-}
       # Audio model not used in this RAG version
       - AUDIO_GRPC_ENDPOINT=audio:50051
       - AUDIO_INFER_PROTOCOL=grpc

@@ -2,3 +2,4 @@ nvidia-rag-reference/
 .dev/
 deploy/compose/.env
 deploy/compose/volumes/
+deploy/compose/certs/

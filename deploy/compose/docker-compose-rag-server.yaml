@@ -15,6 +15,8 @@ services:
     volumes:
       # Mount the prompt.yaml file to the container, path should be absolute
       - ${PROMPT_CONFIG_FILE}:${PROMPT_CONFIG_FILE}
+      # SSL bypass for self-signed certs (dev only) — activate via SSL_BYPASS_SITECUSTOMIZE in .env
+      - ${SSL_BYPASS_SITECUSTOMIZE:-/dev/null}:/opt/ssl-bypass/sitecustomize.py:ro
     # Common customizations to the pipeline can be controlled using env variables
     environment:
       # Path to example directory relative to root
@@ -126,6 +128,9 @@ services:
       APP_VLM_MODELNAME: ${APP_VLM_MODELNAME:-"nvidia/nemotron-nano-12b-v2-vl"}
 
       NVIDIA_API_KEY: ${NGC_API_KEY:?"NGC_API_KEY is required"}
+
+      # SSL bypass: loads sitecustomize.py that disables cert verification (dev only)
+      PYTHONPATH: ${PYTHONPATH_OVERRIDE:-}
 
       # ==== Service-Specific API Keys (Optional) ====
       # Set these to use different API keys for individual services.
